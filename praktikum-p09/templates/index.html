@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+
+{% block title %}Daftar Menu Kantin{% endblock %}
+
+{% block content %}
+<div class="dashboard-grid">
+
+    <!-- ===============================================================
+         KARTU KIRI: FORM TAMBAH MENU -> Terhubung ke LANGKAH 5 (/tambah)
+         =============================================================== -->
+    <section class="card-panel">
+        <div class="panel-header">
+            <h2>Tambah Menu Baru</h2>
+            <span class="badge-post">POST /tambah</span>
+        </div>
+        <p class="panel-desc">Input form di bawah dikirim ke fungsi <code>tambah()</code> lalu disimpan ke <code>instance/kantin.db</code>.</p>
+
+        <!-- Atribut name="..." harus cocok persis dengan request.form['...'] di app.py -->
+        <form action="/tambah" method="POST" class="form-vertical">
+            <div class="form-group">
+                <label for="nama">Nama Menu</label>
+                <input type="text" id="nama" name="nama" placeholder="Contoh: Nasi Goreng Spesial" required>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="kategori">Kategori</label>
+                    <select id="kategori" name="kategori">
+                        <option value="Makanan">Makanan</option>
+                        <option value="Minuman">Minuman</option>
+                        <option value="Camilan">Camilan</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="harga">Harga (Rp)</label>
+                    <input type="number" id="harga" name="harga" placeholder="15000" min="500" required>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-primary">Simpan ke Database</button>
+        </form>
+    </section>
+
+    <!-- ===============================================================
+         KARTU KANAN: TABEL MENU, SEARCH & URUT -> LANGKAH 4, 6, 7
+         =============================================================== -->
+    <section class="card-panel">
+        <div class="panel-header">
+            <h2>Daftar Menu Kantin</h2>
+            <!-- {{ total }} berasal dari Menu.query.count() di Langkah 4 -->
+            <span class="badge-count">Total: {{ total }} Menu</span>
+        </div>
+        <p class="panel-desc">Data diambil dari <code>kantin.db</code> lewat fungsi <code>index()</code> dan tetap aman meski server restart.</p>
+
+        <!-- Form Pencarian & Pengurutan -> mengirim ?cari=...&urut=... ke fungsi index() -->
+        <form action="/" method="GET" class="query-toolbar">
+            <input type="text" name="cari" value="{{ cari or '' }}" placeholder="Cari nama menu...">
+            <select name="urut" onchange="this.form.submit()">
+                <option value="baru" {% if urut != 'murah' %}selected{% endif %}>Urutkan: Terbaru</option>
+                <option value="murah" {% if urut == 'murah' %}selected{% endif %}>Harga Termurah</option>
+            </select>
+            <button type="submit" class="btn-refresh">Cari</button>
+            {% if cari or urut == 'murah' %}
+                <a href="/" class="btn-reset">Reset</a>
+            {% endif %}
+        </form>
+
+        <div class="table-container">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nama Menu</th>
+                        <th>Kategori</th>
+                        <th>Harga</th>
+                        <th style="text-align:center">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Looping semua objek Menu dari variabel menu_list di Langkah 4 -->
+                    {% for m in menu_list %}
+                    <tr>
+                        <td class="font-mono font-bold">{{ m.id }}</td>
+                        <td class="font-bold">{{ m.nama }}</td>
+                        <td><span class="badge-tag tag-{{ m.kategori|lower }}">{{ m.kategori }}</span></td>
+                        <td class="font-mono">Rp {{ "{:,}".format(m.harga).replace(",", ".") }}</td>
+                        <td style="text-align:center">
+                            <div class="action-btn-group">
+                                <!-- Tombol Edit mengarah ke Langkah 6: @app.route('/edit/<int:id>') -->
+                                <a href="/edit/{{ m.id }}" class="btn-sm btn-edit">Edit</a>
+                                <!-- Tombol Hapus mengirim POST ke Langkah 7: @app.route('/hapus/<int:id>') -->
+                                <form action="/hapus/{{ m.id }}" method="POST" style="display:inline" onsubmit="return confirm('Hapus menu {{ m.nama }}?')">
+                                    <button type="submit" class="btn-sm btn-delete">Hapus</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="5" style="text-align:center;color:#64748b;padding:2rem">
+                            Belum ada menu tersimpan. Tambahkan menu lewat form di sebelah kiri!
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+</div>
+{% endblock %}

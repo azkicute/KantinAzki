@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit Menu #{{ menu.id }}{% endblock %}
+
+{% block content %}
+<div class="edit-wrapper">
+    <!-- HALAMAN EDIT -> Terhubung ke LANGKAH 6 (@app.route('/edit/<int:id>')) -->
+    <section class="card-panel">
+        <div class="panel-header">
+            <h2>Edit Menu #{{ menu.id }}</h2>
+            <span class="badge-put">POST /edit/{{ menu.id }}</span>
+        </div>
+        <p class="panel-desc">Form ini otomatis terisi data lama dari <code>db.get_or_404(Menu, id)</code>.</p>
+
+        <form action="/edit/{{ menu.id }}" method="POST" class="form-vertical">
+            <div class="form-group">
+                <label for="nama">Nama Menu</label>
+                <input type="text" id="nama" name="nama" value="{{ menu.nama }}" required>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="kategori">Kategori</label>
+                    <select id="kategori" name="kategori">
+                        <option value="Makanan" {% if menu.kategori == 'Makanan' %}selected{% endif %}>Makanan</option>
+                        <option value="Minuman" {% if menu.kategori == 'Minuman' %}selected{% endif %}>Minuman</option>
+                        <option value="Camilan" {% if menu.kategori == 'Camilan' %}selected{% endif %}>Camilan</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="harga">Harga (Rp)</label>
+                    <input type="number" id="harga" name="harga" value="{{ menu.harga }}" min="500" required>
+                </div>
+            </div>
+
+            <div style="display:flex;gap:0.75rem;justify-content:flex-end;margin-top:0.5rem">
+                <a href="{{ url_for('index') }}" class="btn-secondary">Batal</a>
+                <button type="submit" class="btn-primary" style="margin-top:0">Simpan Perubahan</button>
+            </div>
+        </form>
+    </section>
+</div>
+{% endblock %}
